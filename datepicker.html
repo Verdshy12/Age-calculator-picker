@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Age Calculator with Luxon</title>
+  <script src="https://cdn.jsdelivr.net/npm/luxon@3/build/global/luxon.min.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f9fafb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      padding: 0 20px;
+    }
+
+    .container {
+      background: #fff;
+      padding: 30px 40px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 25px;
+      color: #222;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    label {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      text-align: left;
+      display: block;
+    }
+
+    input[type="date"] {
+      padding: 10px;
+      width: 100%;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 2px solid #ddd;
+      margin-bottom: 15px;
+      box-sizing: border-box;
+    }
+
+    button {
+      padding: 12px 0;
+      width: 100%;
+      background-color: #4f46e5;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #3730a3;
+    }
+
+    #result {
+      margin-top: 25px;
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: #1f2937;
+      min-height: 40px;
+    }
+
+    #sadFace {
+      font-size: 2rem;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Age Calculator</h2>
+    <label for="birthdate">Enter birth date:</label>
+    <input type="date" id="birthdate" max="" />
+    <button id="calculateBtn">You have to Click me to Calculate Age</button>
+    <div id="result"></div>
+    <div id="sadFace">😔</div>
+  </div>
+
+  <script>
+    const DateTime = luxon.DateTime;
+    const resultEl = document.getElementById('result');
+    const sadFaceEl = document.getElementById('sadFace');
+
+    // Prevent selecting a future date
+    document.getElementById('birthdate').max = DateTime.now().toISODate();
+
+    document.getElementById('calculateBtn').addEventListener('click', () => {
+      const birthInput = document.getElementById('birthdate').value;
+
+      if (!birthInput) {
+        resultEl.textContent = 'Please when is your birthday?';
+        sadFaceEl.style.opacity = 1; // Show sad face
+        return;
+      } else {
+        sadFaceEl.style.opacity = 0; // Hide sad face
+      }
+
+      const birthDate = DateTime.fromISO(birthInput);
+      const now = DateTime.now();
+
+      if (birthDate > now) {
+        resultEl.textContent = 'Birthdate cannot be in the future.';
+        sadFaceEl.style.opacity = 1;
+        return;
+      } else {
+        sadFaceEl.style.opacity = 0;
+      }
+
+      // Calculate exact years, months, and days
+      let years = now.year - birthDate.year;
+      let months = now.month - birthDate.month;
+      let days = now.day - birthDate.day;
+
+      if (days < 0) {
+        const previousMonth = now.minus({ months: 1 });
+        days += previousMonth.daysInMonth;
+        months--;
+      }
+
+      if (months < 0) {
+        months += 12;
+        years--;
+      }
+
+      // Format output
+      const yearStr = years === 1 ? 'year' : 'years';
+      const monthStr = months === 1 ? 'month' : 'months';
+      const dayStr = days === 1 ? 'day' : 'days';
+
+      resultEl.textContent = `You are ${years} ${yearStr}, ${months} ${monthStr}, and ${days} ${dayStr} old.`;
+    });
+  </script>
+</body>
+</html>
+$mash$
